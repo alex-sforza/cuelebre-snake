@@ -43,12 +43,13 @@ canvas{display:block;width:100%;height:100%;background:transparent}
 .pause-box h2,.message h2{margin:0 0 12px;color:#d5bc70;letter-spacing:2px;font-size:21px}.message-box{max-width:420px}.message p{line-height:1.6;color:#c6d1ca;font-size:13px}
 .legend-frame{margin-top:12px;padding:9px 12px;border:1px solid #c1a5516b;background:#071513e8}.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:7px 16px;font-size:13px}.water{color:#59c6bd}.blood{color:#c25a55}.call{color:#d5b65d}.obsidian{color:#aaa}
 .controls{margin-top:9px;padding:7px 12px;background:#071c19e8;border:1px solid #ab914347;border-radius:4px;color:#d0c69d;font-size:11px;line-height:1.7}
-.touch-controls{display:none;width:180px;margin:16px auto 0}.touch-row{display:flex;justify-content:center;gap:7px;margin-bottom:7px}.touch-controls button{width:54px;height:45px;padding:0;font-size:18px}.mobile-pause{background:linear-gradient(#6b5730,#3e3220)!important;border-color:#c9ad58!important;color:#ead89a!important;font-size:16px!important}
+.touch-controls{display:none;width:210px;margin:18px auto 0}.touch-row{display:flex;justify-content:center;gap:8px;margin-bottom:8px}.touch-controls button{width:64px;height:54px;padding:0;font-size:22px;line-height:1;border-radius:7px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.mobile-pause{background:linear-gradient(#6b5730,#3e3220)!important;border-color:#c9ad58!important;color:#ead89a!important;font-size:20px!important}
 .hidden{display:none!important}
 
 /* Автоматическая высота при встраивании в iframe */
 html{scroll-behavior:smooth}
 @media(max-width:700px){.game{width:96vw;padding:9px}.title{letter-spacing:2px;font-size:clamp(22px,7vw,31px)}.subtitle{font-size:10px}.start-screen,.rules-screen{padding:30px 17px}.touch-controls{display:block}.controls{display:none}.legend{font-size:11px;gap:6px 11px}}
+@media(max-width:380px){.touch-controls{width:198px}.touch-controls button{width:60px;height:52px;font-size:21px}}
 </style>
 </head>
 <body>
