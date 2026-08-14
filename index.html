@@ -45,6 +45,9 @@ canvas{display:block;width:100%;height:100%;background:transparent}
 .controls{margin-top:9px;padding:7px 12px;background:#071c19e8;border:1px solid #ab914347;border-radius:4px;color:#d0c69d;font-size:11px;line-height:1.7}
 .touch-controls{display:none;width:180px;margin:16px auto 0}.touch-row{display:flex;justify-content:center;gap:7px;margin-bottom:7px}.touch-controls button{width:54px;height:45px;padding:0;font-size:18px}.mobile-pause{background:linear-gradient(#6b5730,#3e3220)!important;border-color:#c9ad58!important;color:#ead89a!important;font-size:16px!important}
 .hidden{display:none!important}
+
+/* Автоматическая высота при встраивании в iframe */
+html{scroll-behavior:smooth}
 @media(max-width:700px){.game{width:96vw;padding:9px}.title{letter-spacing:2px;font-size:clamp(22px,7vw,31px)}.subtitle{font-size:10px}.start-screen,.rules-screen{padding:30px 17px}.touch-controls{display:block}.controls{display:none}.legend{font-size:11px;gap:6px 11px}}
 </style>
 </head>
@@ -131,10 +134,41 @@ let snake=[],direction={x:1,y:0},nextDirection={x:1,y:0},food=null,obstacles=[],
 let best=Number(localStorage.getItem("cuelebreBest")||0),gameRunning=false,paused=false,timer=null,speed=155;
 bestEl.textContent=best;
 
-function showStartScreen(){clearInterval(timer);gameRunning=false;paused=false;pauseOverlay.classList.remove("show");message.classList.remove("show");startScreen.classList.remove("hidden");rulesScreen.classList.add("hidden");gameScreen.classList.add("hidden")}
-function showRules(){clearInterval(timer);gameRunning=false;paused=false;startScreen.classList.add("hidden");rulesScreen.classList.remove("hidden");gameScreen.classList.add("hidden")}
-function showRulesFromGame(){if(gameRunning&&!paused)togglePause();rulesScreen.classList.remove("hidden");gameScreen.classList.add("hidden")}
-function startGame(){startScreen.classList.add("hidden");rulesScreen.classList.add("hidden");gameScreen.classList.remove("hidden");initGame()}
+function postEmbedState(focusGame=false){
+  const height=Math.max(1,Math.ceil(document.documentElement.scrollHeight));
+  const board=document.querySelector(".board-wrap");
+  const focusOffset=board ? Math.round(board.getBoundingClientRect().top + window.scrollY) : 0;
+  const boardHeight=board ? Math.round(board.getBoundingClientRect().height) : 0;
+  window.parent.postMessage({
+    type:"cuelebre-resize",
+    height,
+    focusGame,
+    focusOffset,
+    boardHeight
+  },"*");
+}
+
+function showStartScreen(){
+  clearInterval(timer);gameRunning=false;paused=false;
+  pauseOverlay.classList.remove("show");message.classList.remove("show");
+  startScreen.classList.remove("hidden");rulesScreen.classList.add("hidden");gameScreen.classList.add("hidden");
+  requestAnimationFrame(()=>postEmbedState(false));
+}
+function showRules(){
+  clearInterval(timer);gameRunning=false;paused=false;
+  startScreen.classList.add("hidden");rulesScreen.classList.remove("hidden");gameScreen.classList.add("hidden");
+  requestAnimationFrame(()=>postEmbedState(false));
+}
+function showRulesFromGame(){
+  if(gameRunning&&!paused)togglePause();
+  rulesScreen.classList.remove("hidden");gameScreen.classList.add("hidden");
+  requestAnimationFrame(()=>postEmbedState(false));
+}
+function startGame(){
+  startScreen.classList.add("hidden");rulesScreen.classList.add("hidden");gameScreen.classList.remove("hidden");
+  initGame();
+  requestAnimationFrame(()=>postEmbedState(true));
+}
 
 function initGame(){
   snake=[{x:15,y:15},{x:14,y:15},{x:13,y:15}];
@@ -146,6 +180,7 @@ function togglePause(){
   if(!gameRunning)return;paused=!paused;
   if(paused){clearInterval(timer);pauseOverlay.classList.add("show");pauseButton.textContent="ПРОДОЛЖИТЬ"}
   else{pauseOverlay.classList.remove("show");pauseButton.textContent="ПАУЗА";timer=setInterval(gameLoop,speed)}
+  requestAnimationFrame(()=>postEmbedState(false));
 }
 function isInProtectedCorner(x,y){const c=4;return(x<c&&y<c)||(x>=GRID-c&&y<c)||(x<c&&y>=GRID-c)||(x>=GRID-c&&y>=GRID-c)}
 function isTooCloseToObstacle(x,y){return obstacles.some(o=>Math.hypot(o.x-x,o.y-y)<4)}
@@ -186,6 +221,7 @@ function endGame(title,text){
   if(score>best){best=score;localStorage.setItem("cuelebreBest",best);bestEl.textContent=best}
   messageTitle.textContent=title;messageText.innerHTML=`${text}<br><br><strong>Зов:</strong> ${score}<br><strong>Длина:</strong> ${snake.length}`;
   message.classList.add("show");
+  requestAnimationFrame(()=>postEmbedState(false));
 }
 function updateStats(){scoreEl.textContent=score;lengthEl.textContent=snake.length}
 
@@ -301,6 +337,10 @@ document.addEventListener("keydown",e=>{
   if(m[k]){e.preventDefault();setDirection(m[k][0],m[k][1])}
 });
 
+const embedResizeObserver=new ResizeObserver(()=>postEmbedState(false));
+embedResizeObserver.observe(document.querySelector(".game"));
+window.addEventListener("load",()=>requestAnimationFrame(()=>postEmbedState(false)));
+window.addEventListener("resize",()=>postEmbedState(false));
 showStartScreen();
 </script>
 </body>
